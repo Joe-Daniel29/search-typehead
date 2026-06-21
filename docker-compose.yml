@@ -1,0 +1,44 @@
+# One `docker compose up` brings the whole system up on any machine with Docker.
+# Three independent Redis containers are the distributed cache; the backend
+# routes prefixes across them with its own consistent-hashing ring.
+#
+# NOTE: authored on a machine without Docker, so it has not been smoke-tested
+# locally. Validate with `docker compose up --build` on a Docker-enabled host.
+
+services:
+  redis1:
+    image: redis:7-alpine
+    command: ["redis-server", "--port", "6379"]
+
+  redis2:
+    image: redis:7-alpine
+    command: ["redis-server", "--port", "6379"]
+
+  redis3:
+    image: redis:7-alpine
+    command: ["redis-server", "--port", "6379"]
+
+  backend:
+    build: ./backend
+    environment:
+      # Each Redis is on 6379 inside its own container; we reach them by
+      # service name. This is the only line that differs from local dev.
+      - CACHE_NODES=redis1:6379,redis2:6379,redis3:6379
+      - CACHE_TTL_SECONDS=60
+      - PORT=3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - redis1
+      - redis2
+      - redis3
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE: http://localhost:3000
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
