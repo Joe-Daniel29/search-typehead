@@ -1,5 +1,7 @@
 # Search Typeahead System
 
+<img width="1468" height="592" alt="image" src="https://github.com/user-attachments/assets/318f7e43-ca59-4f2c-a7dc-3b2ac48c0d07" />
+
 A prefix-suggestion search system with search-count tracking, a distributed cache
 using **consistent hashing**, **trending** (recency-aware) ranking, and **batched**
 write-backs.
